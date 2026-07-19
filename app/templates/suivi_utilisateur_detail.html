@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travail de {{ username }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-4 px-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1" style="color: #1a365d;">Travail de {{ username }}</h3>
+                <p class="text-muted mb-0">Total : <span class="badge bg-secondary">{{ total }}</span> mouvement(s) importé(s)</p>
+            </div>
+            <a href="{{ url_for('routes.suivi_utilisateurs') }}" class="btn btn-secondary">← Retour à la liste</a>
+        </div>
+
+        {% if jours %}
+            {% for jour, liste_mouvements in jours %}
+            <div class="card shadow-sm border-0 rounded-3 mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#1a365d; color:#fff;">
+                    <span class="fw-bold">
+                        📅 {{ jour.strftime('%d/%m/%Y') if jour else 'Date inconnue' }}
+                    </span>
+                    <span class="badge bg-light text-dark">{{ liste_mouvements|length }} mouvement(s)</span>
+                </div>
+                <div class="table-responsive p-2">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary border-bottom">
+                            <tr>
+                                <th>Réservation</th>
+                                <th>Article</th>
+                                <th>Désignation article</th>
+                                <th class="text-center">Quantité prélevée</th>
+                                <th class="text-center">À servir</th>
+                                <th>Unité</th>
+                                <th>Emplacement</th>
+                                <th>Date Besoin</th>
+                                <th>Heure import</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in liste_mouvements %}
+                            <tr>
+                                <td class="fw-semibold text-primary">{{ m.reservation }}</td>
+                                <td class="fw-bold text-dark">{{ m.article }}</td>
+                                <td class="text-truncate" style="max-width: 250px;" title="{{ m.designation_article }}">
+                                    {{ m.designation_article }}
+                                </td>
+                                <td class="text-center text-muted">{{ m.quantite_prelevee }}</td>
+                                <td class="text-center fw-bold text-success">{{ m.a_servir }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ m.unite_qte_base }}</span></td>
+                                <td>{{ m.emplacement if m.emplacement else '-' }}</td>
+                                <td class="text-nowrap text-secondary">
+                                    {{ m.date_besoin.strftime('%d/%m/%Y') if m.date_besoin else '-' }}
+                                </td>
+                                <td class="text-nowrap text-secondary">
+                                    {{ m.date_import.strftime('%H:%M') if m.date_import else '-' }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">Cet utilisateur n'a encore importé aucun mouvement.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

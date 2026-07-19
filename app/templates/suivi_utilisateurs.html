@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi des utilisateurs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold" style="color: #1a365d;">👥 Suivi des utilisateurs</h3>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('routes.gestion_users') }}" class="btn btn-warning">⚙️ Gérer les comptes</a>
+                <a href="{{ url_for('routes.mouvements') }}" class="btn btn-secondary">Retour</a>
+            </div>
+        </div>
+
+        <p class="text-muted">Cliquez sur un utilisateur pour voir le détail de son travail, jour par jour.</p>
+
+        <div class="row g-3">
+            {% for u in utilisateurs %}
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ u.username }}</h5>
+                        <p class="text-muted mb-3">
+                            <span class="badge bg-secondary">{{ stats.get(u.username, 0) }}</span> mouvement(s) importé(s)
+                        </p>
+                    </div>
+                    <a href="{{ url_for('routes.suivi_utilisateur_detail', username=u.username) }}" class="btn btn-primary w-100">
+                        📋 Voir le travail
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">Aucun utilisateur actif pour le moment.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

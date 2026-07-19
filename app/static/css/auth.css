@@ -1,0 +1,105 @@
+/* ============================================
+   STYLE PAGES AUTHENTIFICATION (Login / Register)
+   ============================================ */
+
+body.auth-page {
+    background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+.auth-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 900px;   /* ← était 380px, augmente selon ton besoin */
+    border: none;
+}
+
+.auth-logo {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.auth-logo h2 {
+    color: #1a365d;
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    margin-bottom: 0.2rem;
+}
+
+.auth-logo p {
+    color: #718096;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.auth-title {
+    text-align: center;
+    color: #1a365d;
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.auth-card .form-label {
+    font-weight: 600;
+    color: #4a5568;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+}
+
+.auth-card .form-control {
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid #e2e8f0;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.auth-card .form-control:focus {
+    border-color: #1a365d;
+    box-shadow: 0 0 0 0.2rem rgba(26, 54, 93, 0.15);
+}
+
+.auth-card .btn-primary {
+    background: #1a365d;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    transition: all 0.2s ease-in-out;
+}
+
+.auth-card .btn-primary:hover {
+    background: #12294a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(26, 54, 93, 0.35);
+}
+
+.auth-link {
+    text-align: center;
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
+}
+
+.auth-link a {
+    color: #1a365d;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-link a:hover {
+    text-decoration: underline;
+}
+
+.auth-card .alert {
+    border-radius: 10px;
+    font-size: 0.85rem;
+}

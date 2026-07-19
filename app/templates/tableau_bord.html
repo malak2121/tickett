@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord - {{ username }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-4 px-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1" style="color: #1a365d;">📊 Tableau de bord</h3>
+                {% if vue_admin %}
+                    <p class="text-muted mb-0">Données de l'utilisateur : <strong>{{ username }}</strong> (vue admin)</p>
+                {% else %}
+                    <p class="text-muted mb-0">Vos données personnelles, {{ username }}</p>
+                {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                {% if vue_admin %}
+                    <a href="{{ url_for('routes.admin_tableau_bord') }}" class="btn btn-secondary">← Retour au tableau de bord global</a>
+                {% else %}
+                    <a href="{{ url_for('routes.mouvements') }}" class="btn btn-secondary">← Retour aux mouvements</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- KPI principaux -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card p-4 shadow-sm text-center">
+                    <div class="text-muted mb-1">Nombre total de produits</div>
+                    <div class="display-6 fw-bold" style="color:#1a365d;">{{ stats.total_produits }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-4 shadow-sm text-center">
+                    <div class="text-muted mb-1">Étiquettes générées</div>
+                    <div class="display-6 fw-bold text-success">{{ stats.total_etiquettes }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Historique des imports -->
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-header" style="background-color:#1a365d; color:#fff;">
+                        📥 Historique des imports Excel (par jour)
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-center">Lignes importées</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for jour, count in stats.imports_par_jour %}
+                                <tr>
+                                    <td>{{ jour.strftime('%d/%m/%Y') if jour else 'Date inconnue' }}</td>
+                                    <td class="text-center fw-bold">{{ count }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">Aucun import enregistré.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historique des impressions -->
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-header" style="background-color:#1a365d; color:#fff;">
+                        🖨️ Historique des impressions (par jour)
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-center">Étiquettes imprimées</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for jour, count in stats.impressions_par_jour %}
+                                <tr>
+                                    <td>{{ jour.strftime('%d/%m/%Y') if jour else 'Date inconnue' }}</td>
+                                    <td class="text-center fw-bold">{{ count }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">Aucune impression enregistrée.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
