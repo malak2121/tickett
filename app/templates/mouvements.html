@@ -42,6 +42,14 @@
                         + Importer un fichier
                     </a>
 
+                    {% if mouvements %}
+                    <form action="{{ url_for('routes.supprimer_tout_mouvements') }}" method="POST" onsubmit="return confirm('Supprimer TOUS les mouvements affichés ? Cette action est irréversible.');" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger shadow-sm fw-semibold w-100">
+                            🗑️ Supprimer tout
+                        </button>
+                    </form>
+                    {% endif %}
+
                     {% if not is_admin() %}
                     <form action="{{ url_for('routes.supprimer_mon_compte') }}" method="POST" onsubmit="return confirm('Votre compte sera définitivement supprimé. Continuer ?');" class="m-0">
                         <button type="submit" class="btn btn-outline-danger fw-semibold w-100">
@@ -49,6 +57,10 @@
                         </button>
                     </form>
                     {% endif %}
+
+                    <a href="{{ url_for('routes.accueil') }}" class="btn btn-outline-secondary fw-semibold">
+                        ← Accueil
+                    </a>
 
                     <a href="{{ url_for('auth.logout') }}" class="btn btn-danger fw-semibold">
                         Déconnexion

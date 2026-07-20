@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Réceptions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-4 px-4">
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 gap-3">
+            <div>
+                <h3 class="fw-bold text-dark mb-1">Réceptions importées</h3>
+                <p class="text-muted mb-0">Total : <span class="badge bg-secondary">{{ receptions|length }}</span> éléments</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('reception.tableau_bord_reception') }}" class="btn btn-outline-primary shadow-sm fw-semibold">
+                    📊 Tableau de bord
+                </a>
+                {% if is_admin() %}
+                <a href="{{ url_for('reception.admin_tableau_bord_reception') }}" class="btn btn-info text-white shadow-sm fw-semibold">
+                    🌐 Tableau de bord global
+                </a>
+                <a href="{{ url_for('routes.gestion_users') }}" class="btn btn-warning shadow-sm fw-semibold">
+                    ⚙️ Gérer les comptes
+                </a>
+                {% endif %}
+                <a href="{{ url_for('reception.upload_reception') }}" class="btn btn-primary shadow-sm fw-semibold">
+                    + Importer un fichier
+                </a>
+                {% if receptions %}
+                <form action="{{ url_for('reception.supprimer_tout_reception') }}" method="POST" onsubmit="return confirm('Supprimer TOUTES les réceptions affichées ? Cette action est irréversible.');" class="m-0">
+                    <button type="submit" class="btn btn-outline-danger shadow-sm fw-semibold w-100">
+                        🗑️ Supprimer tout
+                    </button>
+                </form>
+                {% endif %}
+                <a href="{{ url_for('routes.accueil') }}" class="btn btn-outline-secondary">← Accueil</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-danger fw-semibold">Déconnexion</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-3" role="alert">
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if nb_doublons and nb_doublons > 0 %}
+        <div class="alert alert-warning shadow-sm mb-3">
+            🔴 {{ nb_doublons }} doublon(s) détecté(s) (même article + même N° BR) — lignes surlignées en rose.
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0 rounded-3 mb-3 p-3">
+            <form method="GET" action="{{ url_for('reception.mouvements_reception') }}" class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="text" name="recherche" value="{{ recherche or '' }}"
+                       class="form-control" style="max-width: 300px;"
+                       placeholder="Rechercher un article...">
+
+                <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+
+                <select name="tri" class="form-select" style="max-width: 170px;">
+                    <option value="">-- Trier par --</option>
+                    <option value="article" {% if tri == 'article' %}selected{% endif %}>Article</option>
+                    <option value="no_br" {% if tri == 'no_br' %}selected{% endif %}>N° BR</option>
+                </select>
+
+                <select name="ordre" class="form-select" style="max-width: 160px;">
+                    <option value="asc" {% if ordre == 'asc' %}selected{% endif %}>Croissant ▲</option>
+                    <option value="desc" {% if ordre == 'desc' %}selected{% endif %}>Décroissant ▼</option>
+                </select>
+
+                <button type="submit" class="btn btn-outline-primary fw-semibold">↕️ Trier</button>
+
+                {% if recherche or tri %}
+                <a href="{{ url_for('reception.mouvements_reception') }}" class="btn btn-outline-secondary">✖ Réinitialiser</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="table-responsive p-2">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light text-secondary border-bottom">
+                        <tr>
+                            <th>N° BR</th>
+                            <th>Article</th>
+                            <th>Désignation</th>
+                            <th class="text-center">Qté reçue</th>
+                            <th class="text-center">Nb étiq.</th>
+                            <th>Unité</th>
+                            <th>Emplacement</th>
+                            <th>Lot</th>
+                            <th>Date réception</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if receptions %}
+                            {% for r in receptions %}
+                            <tr {% if r.id in ids_doublons %}class="table-danger"{% endif %}>
+                                <td class="fw-semibold text-primary">{{ r.no_br }}</td>
+                                <td class="fw-bold text-dark">{{ r.article }}</td>
+                                <td class="text-truncate" style="max-width: 250px;" title="{{ r.designation }}">{{ r.designation }}</td>
+                                <td class="text-center text-muted">{{ r.qte_recue }}</td>
+                                <td class="text-center">{{ r.nbre_etiq }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ r.unite }}</span></td>
+                                <td>{{ r.emplacement or '-' }}</td>
+                                <td>{{ r.lot or '-' }}</td>
+                                <td class="text-nowrap text-secondary">
+                                    {{ r.date_reception.strftime('%d/%m/%Y') if r.date_reception else '-' }}
+                                </td>
+                                <td class="text-center">
+                                    <form action="{{ url_for('reception.supprimer_reception', id=r.id) }}" method="POST" onsubmit="return confirm('Supprimer cette réception ?');" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-2 shadow-sm">🗑️ Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-5">
+                                    <div class="fs-5 mb-2">Aucune réception trouvée.</div>
+                                    <a href="{{ url_for('reception.upload_reception') }}" class="btn btn-sm btn-primary px-3">Importer maintenant</a>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

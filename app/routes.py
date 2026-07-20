@@ -449,3 +449,32 @@ def admin_tableau_bord_utilisateur(username):
                            username=username,
                            stats=stats,
                            vue_admin=True)
+
+
+# ---------------------------------------------------------
+# PAGE D'ACCUEIL (choix entre Servitude et Réception)
+# ---------------------------------------------------------
+
+@routes_bp.route('/accueil')
+@login_required
+def accueil():
+    return render_template('home.html')
+
+
+@routes_bp.route('/')
+def index():
+    return redirect(url_for('routes.accueil'))
+@routes_bp.route('/mouvements/supprimer-tout', methods=['POST'])
+@login_required
+def supprimer_tout_mouvements():
+    try:
+        if is_admin():
+            Mouvement.query.delete()
+        else:
+            Mouvement.query.filter_by(utilisateur=current_user.username).delete()
+        db.session.commit()
+        flash("Tous les mouvements ont été supprimés.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Erreur lors de la suppression : {str(e)}", "danger")
+    return redirect(url_for('routes.mouvements'))

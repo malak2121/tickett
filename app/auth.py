@@ -56,7 +56,7 @@ def login():
 
         if username == current_app.config['ADMIN_USERNAME'] and password == current_app.config['ADMIN_PASSWORD']:
             login_user(AdminUser())
-            return redirect(url_for('routes.upload'))
+            return redirect(url_for('routes.accueil'))
 
         user = User.query.filter_by(username=username).first()
 
@@ -66,7 +66,7 @@ def login():
                 return redirect(url_for('auth.login'))
 
             login_user(RegularUser(user))
-            return redirect(url_for('routes.upload'))
+            return redirect(url_for('routes.accueil'))
 
         flash("Nom d'utilisateur ou mot de passe incorrect")
 

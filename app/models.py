@@ -56,3 +56,22 @@ class User(db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+class Reception(db.Model):
+    __tablename__ = 'receptions'
+
+    id = db.Column(db.Integer, primary_key=True)
+    article = db.Column(db.String(100))
+    designation = db.Column(db.String(255))
+    date_reception = db.Column(db.Date)
+    qte_recue = db.Column(db.Numeric(12, 2))
+    nbre_etiq = db.Column(db.Integer, default=1)
+    emplacement = db.Column(db.String(100))
+    lot = db.Column(db.String(100))
+    unite = db.Column(db.String(20))
+    no_br = db.Column(db.String(100))
+    date_import = db.Column(db.DateTime)
+    importe_par = db.Column(db.String(150))
+    ticket_genere = db.Column(db.Boolean, default=False, nullable=False)
+    date_generation_ticket = db.Column(db.DateTime, nullable=True)
+    ticket_imprime = db.Column(db.Boolean, default=False, nullable=False)
+    date_impression = db.Column(db.DateTime, nullable=True)
