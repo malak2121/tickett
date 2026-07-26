@@ -6,6 +6,7 @@ tickets de servitude (A4, 2 colonnes x 4 lignes = 8 tickets par page).
 import math
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
+from reportlab.graphics.barcode import code128
 
 PAGE_W, PAGE_H = A4
 
@@ -60,6 +61,21 @@ def draw_cca_logo(c: canvas.Canvas, x: float, y: float):
     c.restoreState()
 
 
+def draw_barcode_br(c: canvas.Canvas, center_x: float, y: float, valeur, hauteur=16, largeur_barre=0.9):
+    """Dessine un code-barres Code128 centré horizontalement, encodant la valeur passée.
+    Retourne la hauteur utilisée (0 si aucune valeur exploitable)."""
+    valeur = str(valeur or "").strip()
+    if not valeur or valeur == "-":
+        return 0
+    try:
+        barcode = code128.Code128(valeur, barHeight=hauteur, barWidth=largeur_barre)
+    except Exception:
+        return 0
+    x = center_x - barcode.width / 2
+    barcode.drawOn(c, x, y)
+    return hauteur
+
+
 def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, reception):
     """Dessine un ticket de réception individuel."""
     c.saveState()
@@ -81,7 +97,7 @@ def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, recept
     # --- N° BR (haut droite, gras) ---
     c.setFont("Helvetica-Bold", 10)
     c.setFillColorRGB(0, 0, 0)
-    c.drawRightString(right, top - 10, f"BR: {fmt_int(reception.no_br)}")
+    c.drawRightString(right - 15, top - 10, f"BR: {fmt_int(reception.no_br)}")
 
     # --- Article (centré, gros, gras) ---
     c.setFont("Helvetica-Bold", 16)
@@ -93,12 +109,12 @@ def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, recept
     designation = str(reception.designation or "")
     if len(designation) > 36:
         designation = designation[:35] + "…"
-    c.setFont("Helvetica-Bold", 10)  # MODIFIÉ ICI
+    c.setFont("Helvetica-Bold", 10)
     c.drawCentredString(center_x, y_row_des, designation)
 
     # --- Date Recp (gauche, EN GRAS) ---
     y_date = y_row_des - 30
-    c.setFont("Helvetica-Bold", 10)  # MODIFIÉ ICI
+    c.setFont("Helvetica-Bold", 10)
     c.drawString(left, y_date, f"Date Recp: {fmt_date(reception.date_reception)}")
 
     # --- QTE (gauche, gros, gras) ---
@@ -113,9 +129,13 @@ def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, recept
     c.setFont("Helvetica", 10)
     c.drawCentredString(center_x, y_lot, f"Lot: {lot_str if lot_str else 'ND'}")
 
+    # --- Code-barres (centré, sous LOT, encode l'article) ---
+    y_barcode = y_lot - 20
+    draw_barcode_br(c, center_x, y_barcode, reception.article)
+
     # --- Emplacement (droite, bas, EN GRAS) ---
-    c.setFont("Helvetica-Bold", 10)  # MODIFIÉ ICI
-    c.drawRightString(right, bottom + 12, f"Empl: {fmt_int(reception.emplacement)}")
+    c.setFont("Helvetica-Bold", 10)
+    c.drawRightString(right - 15, bottom + 12, f"Empl: {fmt_int(reception.emplacement)}")
 
     c.restoreState()
 
