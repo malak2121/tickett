@@ -1,7 +1,7 @@
 """
 Générateur de tickets CCA (format étiquette non pivotée) intégré à l'application Flask.
 Utilise directement les objets Mouvement de la base de données.
-Mise en page inspirée du modèle papier CCA (Article, N.Res, Désignation, Lot, Code-barres Article, Date, Qté).
+Mise en page inspirée du modèle papier CCA (Article, N.Res, Désignation, Lot, Code-barres Article, Code-barres Lot, Date, Qté).
 """
 
 import math
@@ -125,8 +125,12 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
     y_article = top - 36
     c.drawCentredString(center_x, y_article, f"Article: {fmt_int(mouvement.article)}")
 
-    # --- Ligne N. Res (alignée à droite, sous Article) ---
-    y_row_res = y_article - 18
+    # --- Code-barres ARTICLE (centré, sous le champ Article) ---
+    y_barcode_article = y_article - 16
+    draw_barcode(c, mouvement.article, center_x, y_barcode_article, max_width=largeur_dispo)
+
+    # --- Ligne N. Res (alignée à droite, sous le code-barres Article) ---
+    y_row_res = y_barcode_article - 14
     c.setFont("Helvetica", 8)
     c.drawRightString(right, y_row_res, f"N. Res: {fmt_int(mouvement.reservation)}")
 
@@ -140,13 +144,13 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
 
     # --- LOT (centré, descendu davantage sous Des) ---
     lot_str = valeur_lot_propre(mouvement)
-    y_lot = y_row_des - 38
+    y_lot = y_row_des - 26
     c.setFont("Helvetica-Bold", 10)
     c.drawCentredString(center_x, y_lot, f"LOT: {lot_str if lot_str else '-'}")
 
-    # --- Code-barres ARTICLE (unique, sous LOT) ---
-    y_barcode_article = y_lot - 30
-    draw_barcode(c, mouvement.article, center_x, y_barcode_article, max_width=largeur_dispo)
+    # --- Code-barres LOT (centré, sous le champ LOT) ---
+    y_barcode_lot = y_lot - 16
+    draw_barcode(c, lot_str, center_x, y_barcode_lot, max_width=largeur_dispo)
 
     # --- Ligne Date (gauche) + QTE (droite, gras) ---
     c.setFont("Helvetica", 9)

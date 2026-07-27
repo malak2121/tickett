@@ -5,6 +5,7 @@ tickets de servitude (A4, 2 colonnes x 4 lignes = 8 tickets par page).
 
 import math
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 from reportlab.graphics.barcode import code128
 
@@ -14,6 +15,9 @@ COLS, ROWS = 2, 4
 CELL_W = PAGE_W / COLS
 CELL_H = PAGE_H / ROWS
 MARGIN = 10
+
+# Décalage horizontal appliqué au logo CCA, à "Date Recp" et à "QTE"
+DECALAGE_DROITE = 2 * mm
 
 
 def fmt_qte(value):
@@ -91,8 +95,8 @@ def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, recept
     c.setStrokeColorRGB(0.55, 0.55, 0.55)
     c.rect(cell_x + 3, cell_y + 3, CELL_W - 6, CELL_H - 6)
 
-    # --- Logo CCA (haut gauche) ---
-    draw_cca_logo(c, left, top - 14)
+    # --- Logo CCA (haut gauche, décalé de 2mm vers la droite) ---
+    draw_cca_logo(c, left + DECALAGE_DROITE, top - 14)
 
     # --- N° BR (haut droite, gras) ---
     c.setFont("Helvetica-Bold", 10)
@@ -104,34 +108,38 @@ def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, recept
     y_article = top - 40
     c.drawCentredString(center_x, y_article, fmt_int(reception.article))
 
+    # --- Code-barres ARTICLE (centré, sous le champ Article) ---
+    y_barcode_article = y_article - 20
+    draw_barcode_br(c, center_x, y_barcode_article, reception.article)
+
     # --- Désignation (centrée, EN GRAS) ---
-    y_row_des = y_article - 22
+    y_row_des = y_barcode_article - 22
     designation = str(reception.designation or "")
     if len(designation) > 36:
         designation = designation[:35] + "…"
     c.setFont("Helvetica-Bold", 10)
     c.drawCentredString(center_x, y_row_des, designation)
 
-    # --- Date Recp (gauche, EN GRAS) ---
-    y_date = y_row_des - 30
+    # --- Date Recp (gauche, EN GRAS, décalée de 2mm vers la droite) ---
+    y_date = y_row_des - 28
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(left, y_date, f"Date Recp: {fmt_date(reception.date_reception)}")
+    c.drawString(left + DECALAGE_DROITE, y_date, f"Date Recp: {fmt_date(reception.date_reception)}")
 
-    # --- QTE (gauche, gros, gras) ---
-    y_qte = y_date - 22
+    # --- QTE (gauche, gros, gras, décalée de 2mm vers la droite) ---
+    y_qte = y_date - 20
     unite = str(reception.unite or "")
     c.setFont("Helvetica-Bold", 14)
-    c.drawString(left, y_qte, f"{fmt_qte(reception.qte_recue)} {unite}")
+    c.drawString(left + DECALAGE_DROITE, y_qte, f"{fmt_qte(reception.qte_recue)} {unite}")
 
-    # --- LOT (centré, plus bas) ---
+    # --- LOT (centré) ---
     lot_str = valeur_lot_propre(reception)
-    y_lot = y_qte - 22
+    y_lot = y_qte - 20
     c.setFont("Helvetica", 10)
     c.drawCentredString(center_x, y_lot, f"Lot: {lot_str if lot_str else 'ND'}")
 
-    # --- Code-barres (centré, sous LOT, encode l'article) ---
-    y_barcode = y_lot - 20
-    draw_barcode_br(c, center_x, y_barcode, reception.article)
+    # --- Code-barres LOT (centré, sous le champ Lot) ---
+    y_barcode_lot = y_lot - 18
+    draw_barcode_br(c, center_x, y_barcode_lot, lot_str)
 
     # --- Emplacement (droite, bas, EN GRAS) ---
     c.setFont("Helvetica-Bold", 10)
