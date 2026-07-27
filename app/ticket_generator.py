@@ -5,6 +5,7 @@ Mise en page inspirée du modèle papier CCA (Article, N.Res, Désignation, Lot,
 """
 
 import math
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.graphics.barcode import code128
@@ -16,6 +17,11 @@ COLS, ROWS = 2, 4
 CELL_W = PAGE_W / COLS
 CELL_H = PAGE_H / ROWS
 MARGIN = 10
+
+# --- Logo CCA ---
+LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_cca.png")
+LOGO_WIDTH = 48   # points (ajuste si besoin)
+LOGO_HEIGHT = 24  # points (ratio ~2:1, garde la proportion de l'image)
 
 
 def fmt_qte(value):
@@ -50,14 +56,18 @@ def valeur_lot_propre(mouvement):
 
 
 def draw_cca_logo(c: canvas.Canvas, x: float, y: float):
-    """Dessine le bloc logo Corse Composites Aéronautiques (coin haut-gauche)."""
+    """Dessine le logo CCA (image), (x, y) = coin bas-gauche du logo."""
     c.saveState()
-    c.setFont("Helvetica-Bold", 13)
-    c.setFillColorRGB(0.10, 0.40, 0.70)
-    c.drawString(x, y, "CCA")
-    c.setFont("Helvetica", 5)
-    c.setFillColorRGB(0.35, 0.35, 0.35)
-    c.drawString(x, y - 7, "")
+    if os.path.exists(LOGO_PATH):
+        c.drawImage(
+            LOGO_PATH,
+            x,
+            y,
+            width=LOGO_WIDTH,
+            height=LOGO_HEIGHT,
+            mask="auto",
+            preserveAspectRatio=True,
+        )
     c.restoreState()
 
 
@@ -117,7 +127,7 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
     c.rect(cell_x + 3, cell_y + 3, CELL_W - 6, CELL_H - 6)
 
     # --- Logo CCA (haut gauche) ---
-    draw_cca_logo(c, left, top - 14)
+    draw_cca_logo(c, left, top - 27)
 
     # --- Article (centré, éloigné du logo) ---
     c.setFont("Helvetica-Bold", 13)

@@ -4,8 +4,10 @@ tickets de servitude (A4, 2 colonnes x 4 lignes = 8 tickets par page).
 """
 
 import math
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 from reportlab.graphics.barcode import code128
 
@@ -18,6 +20,11 @@ MARGIN = 10
 
 # Décalage horizontal appliqué au logo CCA, à "Date Recp" et à "QTE"
 DECALAGE_DROITE = 2 * mm
+
+# --- Logo CCA ---
+LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_cca.png")
+LOGO_WIDTH = 48   # points (ajuste si besoin)
+LOGO_HEIGHT = 24  # points (ratio ~2:1, garde la proportion de l'image)
 
 
 def fmt_qte(value):
@@ -55,13 +62,18 @@ def valeur_lot_propre(reception):
 
 
 def draw_cca_logo(c: canvas.Canvas, x: float, y: float):
+    """Dessine le logo CCA (image) au lieu du texte, avec (x, y) = coin bas-gauche du logo."""
     c.saveState()
-    c.setFont("Helvetica-Bold", 13)
-    c.setFillColorRGB(0.10, 0.40, 0.70)
-    c.drawString(x, y, "CCA")
-    c.setFont("Helvetica", 5)
-    c.setFillColorRGB(0.35, 0.35, 0.35)
-    c.drawString(x, y - 7, "")
+    if os.path.exists(LOGO_PATH):
+        c.drawImage(
+            LOGO_PATH,
+            x,
+            y,
+            width=LOGO_WIDTH,
+            height=LOGO_HEIGHT,
+            mask="auto",
+            preserveAspectRatio=True,
+        )
     c.restoreState()
 
 
@@ -96,7 +108,7 @@ def draw_ticket_reception(c: canvas.Canvas, cell_x: float, cell_y: float, recept
     c.rect(cell_x + 3, cell_y + 3, CELL_W - 6, CELL_H - 6)
 
     # --- Logo CCA (haut gauche, décalé de 2mm vers la droite) ---
-    draw_cca_logo(c, left + DECALAGE_DROITE, top - 14)
+    draw_cca_logo(c, left + DECALAGE_DROITE, top - 27)
 
     # --- N° BR (haut droite, gras) ---
     c.setFont("Helvetica-Bold", 10)
