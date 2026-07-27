@@ -1,0 +1,101 @@
+/* === FOND ANIMÉ === */
+body {
+    /* Un magnifique dégradé vibrant */
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    min-height: 100vh;
+}
+
+/* L'animation qui fait bouger le dégradé doucement */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* ------------------------------------------------ */
+/* Gardez le reste de votre code CSS en dessous... */
+/* ------------------------------------------------ */
+
+:root {
+    --shadow-base: 0 4px 15px rgba(0, 0, 0, 0.05); 
+    --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.2); /* Ombre un peu plus forte pour contraster avec le fond coloré */
+    --transition-speed: 0.3s;
+}
+
+/* === CARD (EFFET 3D & LÉVITATION) === */
+.custom-card {
+    min-height: 280px;
+    box-shadow: var(--shadow-base) !important;
+    transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease !important;
+}
+
+.custom-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-hover) !important;
+    cursor: pointer;
+}
+
+/* === ICONS (FLOTTEMENT) === */
+.icon-container {
+    font-size: 3.5rem;
+    display: inline-block;
+    animation: float 4s ease-in-out infinite;
+}
+
+.icon-container img {
+    max-width: 70px;
+    height: auto;
+    filter: drop-shadow(0 8px 8px rgba(0,0,0,0.15));
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+h1 {
+    letter-spacing: -0.5px;
+}
+/* Variables pour les ombres 3D */
+:root {
+    --shadow-base: 0 10px 30px rgba(0, 0, 0, 0.04);
+    --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0,0,0,0.02);
+    --transition-speed: 0.4s;
+}
+
+/* === CARD (EFFET 3D) === */
+.custom-card {
+    min-height: 300px;
+    box-shadow: var(--shadow-base) !important;
+    transition: transform var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                box-shadow var(--transition-speed) ease !important;
+    transform-style: preserve-3d;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Effet au survol (Lévitation 3D) */
+.custom-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: var(--shadow-hover) !important;
+    cursor: pointer;
+}
+
+/* === ICONS (CRÉATIVITÉ & ANIMATION) === */
+.icon-container {
+    font-size: 3.5rem;
+    display: inline-block;
+    /* Animation de flottement continu */
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 8px 8px rgba(0,0,0,0.15));
+}
+
+/* Clés d'animation pour le flottement */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}

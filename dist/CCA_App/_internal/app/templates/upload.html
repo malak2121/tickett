@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Excel</title>
+<!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Votre fichier CSS personnalisé -->
+    <link href="{{ url_for('static', filename='css/style1.css') }}" rel="stylesheet">
+    <style>
+        html, body { height: 100%; }
+        .upload-wrapper { min-height: 100vh; }
+        .upload-card { width: 100%; max-width: 1100px; }
+        .upload-card h3 { font-size: 2.8rem; }
+        .upload-card .form-label { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.8rem; }
+        .upload-card .form-control { font-size: 1.4rem; padding: 22px 24px; min-height: 75px; }
+        .upload-card .form-text { font-size: 1.1rem; }
+        .upload-card .btn { font-size: 1.3rem; padding: 18px 30px; }
+        .upload-card .mb-4 { margin-bottom: 2.2rem !important; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid upload-wrapper d-flex align-items-center justify-content-center py-5">
+        <div class="card p-5 upload-card">
+            <h3 class="mb-5 fw-bold" style="color: #1a365d;">Importer un fichier Excel</h3>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, msg in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' else 'info' }} fs-5">{{ msg }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label class="form-label">Sélectionnez le fichier (.xlsx, .xls, .xlt)</label>
+                    <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.xlt" required>
+                    <p class="form-text mt-2">Chaque ligne générera automatiquement un ticket dans le PDF final.</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Nom du fichier PDF à enregistrer</label>
+                    <input type="text" name="nom_pdf" class="form-control"
+                           placeholder="ex: tickets_lot_juillet"
+                           value="tickets_import">
+                    <p class="form-text mt-2">L'extension .pdf sera ajoutée automatiquement.</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 justify-content-end mt-5">
+                    <a href="{{ url_for('routes.mouvements') }}" class="btn btn-outline-secondary">Voir les mouvements</a>
+                    <button type="submit" name="action" value="importer_seulement" class="btn btn-success">
+                        💾 Importer
+                    </button>
+                    <button type="submit" name="action" value="importer_imprimer" class="btn btn-primary">
+                        🖨️ Importer et Imprimer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

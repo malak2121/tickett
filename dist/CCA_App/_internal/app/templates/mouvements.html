@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Mouvements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container-fluid mt-4 px-4">
+
+        <div class="mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1">Mouvements importés</h3>
+                    <p class="text-muted mb-0">Total : <span class="badge bg-secondary">{{ mouvements|length }}</span> éléments</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end action-bar">
+                    <a href="{{ url_for('routes.tableau_bord') }}" class="btn btn-outline-primary shadow-sm fw-semibold">
+                        📊 Tableau de bord
+                    </a>
+
+                    {% if is_admin() %}
+                    <a href="{{ url_for('routes.admin_tableau_bord') }}" class="btn btn-info text-white shadow-sm fw-semibold">
+                        🌐 Tableau de bord global
+                    </a>
+                    <a href="{{ url_for('routes.gestion_users') }}" class="btn btn-warning shadow-sm fw-semibold">
+                        ⚙️ Gérer les comptes
+                    </a>
+                    {% endif %}
+
+                    {% if dernier_import_ids %}
+                    <a href="{{ url_for('routes.telecharger_tous_tickets') }}" class="btn btn-success shadow-sm fw-semibold">
+                        📥 Télécharger tous les tickets ({{ dernier_import_ids|length }})
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('routes.upload') }}" class="btn btn-primary shadow-sm fw-semibold">
+                        + Importer un fichier
+                    </a>
+
+                    {% if mouvements %}
+                    <form action="{{ url_for('routes.supprimer_tout_mouvements') }}" method="POST" onsubmit="return confirm('Supprimer TOUS les mouvements affichés ? Cette action est irréversible.');" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger shadow-sm fw-semibold w-100">
+                            🗑️ Supprimer tout
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if not is_admin() %}
+                    <form action="{{ url_for('routes.supprimer_mon_compte') }}" method="POST" onsubmit="return confirm('Votre compte sera définitivement supprimé. Continuer ?');" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger fw-semibold w-100">
+                            ❌ Supprimer mon compte
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <a href="{{ url_for('routes.accueil') }}" class="btn btn-outline-secondary fw-semibold">
+                        ← Accueil
+                    </a>
+
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-danger fw-semibold">
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-3" role="alert">
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if combos_dupliquees %}
+        <div class="alert alert-warning d-flex align-items-center gap-2 shadow-sm">
+            <span>🔴</span>
+            <span>{{ combos_dupliquees|length }} doublon(s) détecté(s) (même article + même réservation) — lignes surlignées en rose.</span>
+        </div>
+        {% endif %}
+
+        <!-- Barre de recherche + tri -->
+        <div class="card shadow-sm border-0 rounded-3 mb-3 p-3">
+            <form method="GET" action="{{ url_for('routes.mouvements') }}" class="d-flex flex-wrap gap-2 align-items-center">
+
+                <!-- Recherche -->
+                <select name="type_recherche" class="form-select" style="max-width: 170px;">
+                    <option value="article" {% if type_recherche == 'article' %}selected{% endif %}>Par Article</option>
+                    <option value="reservation" {% if type_recherche == 'reservation' %}selected{% endif %}>Par Réservation</option>
+                </select>
+
+                <input type="text" name="recherche" value="{{ recherche or '' }}"
+                       class="form-control" style="max-width: 250px;"
+                       placeholder="Rechercher...">
+
+                <button type="submit" class="btn btn-primary">
+                    🔍 Rechercher
+                </button>
+
+                <span class="border-start mx-1" style="height: 30px;"></span>
+
+                <!-- Tri -->
+                <select name="tri" class="form-select" style="max-width: 170px;">
+                    <option value="">-- Trier par --</option>
+                    <option value="article" {% if tri == 'article' %}selected{% endif %}>Article</option>
+                    <option value="reservation" {% if tri == 'reservation' %}selected{% endif %}>Réservation</option>
+                </select>
+
+                <select name="ordre" class="form-select" style="max-width: 160px;">
+                    <option value="asc" {% if ordre == 'asc' %}selected{% endif %}>Croissant ▲</option>
+                    <option value="desc" {% if ordre == 'desc' %}selected{% endif %}>Décroissant ▼</option>
+                </select>
+
+                <button type="submit" class="btn btn-outline-primary fw-semibold">
+                    ↕️ Trier
+                </button>
+
+                {% if recherche or tri %}
+                <a href="{{ url_for('routes.mouvements') }}" class="btn btn-outline-secondary">
+                    ✖ Réinitialiser
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="table-responsive p-2">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light text-secondary border-bottom">
+                        <tr>
+                            <th>Réservation</th>
+                            <th>Article</th>
+                            <th>Désignation article</th>
+                            <th class="text-center">Quantité prélevée</th>
+                            <th class="text-center">À servir</th>
+                            <th>Unité</th>
+                            <th>Emplacement</th>
+                            <th>Lots</th>
+                            <th>Date Besoin</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if mouvements %}
+                            {% for m in mouvements %}
+                            <tr {% if (m.article, m.reservation) in combos_dupliquees %}class="ligne-dupliquee"{% endif %}>
+                                <td class="fw-semibold text-primary">{{ m.reservation }}</td>
+                                <td class="fw-bold text-dark">{{ m.article }}</td>
+                                <td class="text-truncate" style="max-width: 250px;" title="{{ m.designation_article }}">
+                                    {{ m.designation_article }}
+                                </td>
+                                <td class="text-center text-muted">{{ m.quantite_prelevee }}</td>
+                                <td class="text-center fw-bold text-success">{{ m.a_servir }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ m.unite_qte_base }}</span></td>
+                                <td><span class="text-secondary fw-semibold">{{ m.emplacement if m.emplacement else '-' }}</span></td>
+                                <td>{{ m.gestion_lots if m.gestion_lots else '-' }}</td>
+                                <td class="text-nowrap text-secondary">
+                                    {{ m.date_besoin.strftime('%d/%m/%Y') if m.date_besoin else '-' }}
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex gap-2 justify-content-center">
+                                        <a href="{{ url_for('routes.generer_ticket', id=m.id) }}" class="btn btn-sm btn-outline-primary px-3 shadow-sm">
+                                            📄 Télécharger Ticket
+                                        </a>
+
+                                        <form action="{{ url_for('routes.supprimer_mouvement', id=m.id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce mouvement définitivement ?');" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2 shadow-sm" title="Supprimer le mouvement">
+                                                🗑️ Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-5">
+                                    {% if recherche %}
+                                        <div class="fs-5 mb-2">Aucun résultat pour "{{ recherche }}".</div>
+                                        <a href="{{ url_for('routes.mouvements') }}" class="btn btn-sm btn-outline-secondary">Réinitialiser la recherche</a>
+                                    {% else %}
+                                        <div class="fs-5 mb-2">Aucun mouvement en base de données.</div>
+                                        <a href="{{ url_for('routes.upload') }}" class="btn btn-sm btn-primary px-3">Importer maintenant</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

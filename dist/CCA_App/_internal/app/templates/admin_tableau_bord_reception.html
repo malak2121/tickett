@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord global Réception</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-4 px-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark mb-0">🌐 Tableau de bord global Réception (admin)</h3>
+            <a href="{{ url_for('reception.mouvements_reception') }}" class="btn btn-outline-secondary">
+                ← Retour aux réceptions
+            </a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 p-4 text-center h-100">
+                    <div class="fs-1 fw-bold text-secondary">{{ stats_globales.total_produits }}</div>
+                    <div class="text-muted">Réceptions (tous utilisateurs)</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 p-4 text-center h-100">
+                    <div class="fs-1 fw-bold text-success">{{ stats_globales.total_importes }}</div>
+                    <div class="text-muted">Tickets générés (tous)</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 p-4 text-center h-100">
+                    <div class="fs-1 fw-bold text-primary">{{ stats_globales.total_imprimes }}</div>
+                    <div class="text-muted">Tickets imprimés (tous)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Répartition par utilisateur</h5>
+                {% if stats_par_utilisateur %}
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th class="text-end">Réceptions</th>
+                            <th class="text-end">Tickets générés</th>
+                            <th class="text-end">Tickets imprimés</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in stats_par_utilisateur %}
+                        <tr>
+                            <td class="fw-semibold">{{ u.username }}</td>
+                            <td class="text-end">{{ u.total_produits }}</td>
+                            <td class="text-end">{{ u.total_importes }}</td>
+                            <td class="text-end">{{ u.total_imprimes }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('reception.admin_tableau_bord_reception_utilisateur', username=u.username) }}" class="btn btn-sm btn-outline-dark">
+                                    👁️ Voir détail
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">Aucune donnée disponible.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">📥 Tickets générés par jour (global)</h5>
+                        {% if stats_globales.imports_par_jour %}
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-end">Nombre de lignes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for jour, nb in stats_globales.imports_par_jour %}
+                                <tr>
+                                    <td>{{ jour.strftime('%d/%m/%Y') if jour else 'Date inconnue' }}</td>
+                                    <td class="text-end fw-semibold">{{ nb }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p class="text-muted mb-0">Aucune réception enregistrée.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">🖨️ Impressions par jour (global)</h5>
+                        {% if stats_globales.impressions_par_jour %}
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-end">Tickets imprimés</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for jour, nb in stats_globales.impressions_par_jour %}
+                                <tr>
+                                    <td>{{ jour.strftime('%d/%m/%Y') if jour else 'Date inconnue' }}</td>
+                                    <td class="text-end fw-semibold">{{ nb }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p class="text-muted mb-0">Aucune impression enregistrée.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

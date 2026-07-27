@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des comptes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold" style="color: #1a365d;">Gestion des comptes utilisateurs</h3>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('routes.suivi_utilisateurs') }}" class="btn btn-info text-white">👥 Suivi utilisateurs</a>
+                <a href="{{ url_for('routes.mouvements') }}" class="btn btn-secondary">Retour</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="alert alert-info">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h5 class="mt-4">Comptes en attente de validation ({{ en_attente|length }})</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom d'utilisateur</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in en_attente %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td class="text-center">
+                            <form action="{{ url_for('routes.accepter_user', user_id=u.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-success">Accepter</button>
+                            </form>
+                            <form action="{{ url_for('routes.refuser_user', user_id=u.id) }}" method="POST" style="display:inline;"
+                                  onsubmit="return confirm('Refuser et supprimer ce compte ?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Refuser</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted text-center">Aucun compte en attente.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h5 class="mt-5">Comptes actifs ({{ actifs|length }})</h5>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom d'utilisateur</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in actifs %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td class="text-center">
+                            <a href="{{ url_for('routes.suivi_utilisateur_detail', username=u.username) }}" class="btn btn-sm btn-outline-primary">
+                                📋 Voir le travail
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted text-center">Aucun compte actif.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
