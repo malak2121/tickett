@@ -2,6 +2,7 @@
 Générateur de tickets CCA (format étiquette non pivotée) intégré à l'application Flask.
 Utilise directement les objets Mouvement de la base de données.
 Mise en page inspirée du modèle papier CCA (Article, N.Res, Désignation, Lot, Code-barres Article, Code-barres Lot, Date, Qté).
+Deux codes-barres Code128 : un pour l'Article, un pour le LOT.
 """
 
 import math
@@ -74,9 +75,13 @@ def draw_cca_logo(c: canvas.Canvas, x: float, y: float):
     c.restoreState()
 
 
-def draw_barcode(c: canvas.Canvas, code_value: str, center_x: float, y: float, max_width: float,
-                  bar_height: float = 12, font_size: int = 6):
-    """Dessine un code-barres Code128 centré, avec le texte encodé affiché en dessous."""
+def draw_code128_barcode(c: canvas.Canvas, code_value: str, center_x: float, y: float, max_width: float,
+                          bar_height: float = 12, font_size: int = 6):
+    """
+    Dessine un code-barres au format CODE128, centré horizontalement sur center_x,
+    avec le texte encodé affiché en dessous (humanReadable=True).
+    Fonction générique réutilisée pour le code-barres ARTICLE et le code-barres LOT.
+    """
     if not code_value:
         return
 
@@ -132,7 +137,7 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
     # --- Logo CCA (haut gauche) ---
     draw_cca_logo(c, left, top - 27)
 
-    # --- N. Res (haut droite, au même niveau que le logo, gras, décalé de 3mm à gauche au total) ---
+    # --- N. Res (haut droite, au même niveau que le logo, gras, décalé de 3mm à gauche) ---
     c.setFont("Helvetica-Bold", 9)
     c.drawRightString(right - (3 * MM), top - 18, f"N. Res: {fmt_int(mouvement.reservation)}")
 
@@ -140,11 +145,12 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
     c.setFont("Helvetica-Bold", 13)
     c.setFillColorRGB(0, 0, 0)
     y_article = top - 36
-    c.drawCentredString(center_x, y_article, f" {fmt_int(mouvement.article)}")
+    valeur_article = fmt_int(mouvement.article)
+    c.drawCentredString(center_x, y_article, f" {valeur_article}")
 
-    # --- Code-barres ARTICLE (centré, sous le champ Article) ---
+    # --- CODE-BARRES ARTICLE (Code128, centré, sous le champ Article) ---
     y_barcode_article = y_article - 16
-    draw_barcode(c, mouvement.article, center_x, y_barcode_article, max_width=largeur_dispo)
+    draw_code128_barcode(c, valeur_article, center_x, y_barcode_article, max_width=largeur_dispo)
 
     # --- Ligne Des (centrée, en gras, sous le code-barres Article, descendue de 3mm supplémentaires) ---
     y_row_des = y_barcode_article - 14 - (3 * MM)
@@ -160,9 +166,9 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
     c.setFont("Helvetica", 10)
     c.drawCentredString(center_x, y_lot, f"LOT: {lot_str if lot_str else '-'}")
 
-    # --- Code-barres LOT (centré, sous le champ LOT) ---
+    # --- CODE-BARRES LOT (Code128, centré, sous le champ LOT) ---
     y_barcode_lot = y_lot - 16
-    draw_barcode(c, lot_str, center_x, y_barcode_lot, max_width=largeur_dispo)
+    draw_code128_barcode(c, lot_str, center_x, y_barcode_lot, max_width=largeur_dispo)
 
     # --- Ligne Date (gauche, décalée de 2mm à droite, gras) + QTE (droite, gras, décalée de 1mm à gauche) ---
     y_bottom_row = bottom + 20
