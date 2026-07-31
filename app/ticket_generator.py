@@ -18,6 +18,9 @@ CELL_W = PAGE_W / COLS
 CELL_H = PAGE_H / ROWS
 MARGIN = 10
 
+# --- Constante de conversion mm -> points ---
+MM = 2.834645669  # 1 mm en points (unité ReportLab)
+
 # --- Logo CCA ---
 LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_cca.png")
 LOGO_WIDTH = 48   # points (ajuste si besoin)
@@ -129,46 +132,46 @@ def draw_ticket(c: canvas.Canvas, cell_x: float, cell_y: float, mouvement):
     # --- Logo CCA (haut gauche) ---
     draw_cca_logo(c, left, top - 27)
 
+    # --- N. Res (haut droite, au même niveau que le logo, gras, décalé de 3mm à gauche au total) ---
+    c.setFont("Helvetica-Bold", 9)
+    c.drawRightString(right - (3 * MM), top - 18, f"N. Res: {fmt_int(mouvement.reservation)}")
+
     # --- Article (centré, éloigné du logo) ---
     c.setFont("Helvetica-Bold", 13)
     c.setFillColorRGB(0, 0, 0)
     y_article = top - 36
-    c.drawCentredString(center_x, y_article, f"Article: {fmt_int(mouvement.article)}")
+    c.drawCentredString(center_x, y_article, f" {fmt_int(mouvement.article)}")
 
     # --- Code-barres ARTICLE (centré, sous le champ Article) ---
     y_barcode_article = y_article - 16
     draw_barcode(c, mouvement.article, center_x, y_barcode_article, max_width=largeur_dispo)
 
-    # --- Ligne N. Res (alignée à droite, sous le code-barres Article) ---
-    y_row_res = y_barcode_article - 14
-    c.setFont("Helvetica", 8)
-    c.drawRightString(right, y_row_res, f"N. Res: {fmt_int(mouvement.reservation)}")
-
-    # --- Ligne Des (centrée) ---
-    y_row_des = y_row_res - 14
+    # --- Ligne Des (centrée, en gras, sous le code-barres Article, descendue de 3mm supplémentaires) ---
+    y_row_des = y_barcode_article - 14 - (3 * MM)
     designation = str(mouvement.designation_article or "")
     if len(designation) > 36:
         designation = designation[:35] + "…"
-    c.setFont("Helvetica", 8)
+    c.setFont("Helvetica-Bold", 8)
     c.drawCentredString(center_x, y_row_des, f" {designation}")
 
-    # --- LOT (centré, descendu davantage sous Des) ---
+    # --- LOT (centré, non gras, descendu de 5mm supplémentaires) ---
     lot_str = valeur_lot_propre(mouvement)
-    y_lot = y_row_des - 26
-    c.setFont("Helvetica-Bold", 10)
+    y_lot = y_row_des - 40 - (5 * MM)
+    c.setFont("Helvetica", 10)
     c.drawCentredString(center_x, y_lot, f"LOT: {lot_str if lot_str else '-'}")
 
     # --- Code-barres LOT (centré, sous le champ LOT) ---
     y_barcode_lot = y_lot - 16
     draw_barcode(c, lot_str, center_x, y_barcode_lot, max_width=largeur_dispo)
 
-    # --- Ligne Date (gauche) + QTE (droite, gras) ---
-    c.setFont("Helvetica", 9)
-    c.drawString(left, bottom + 6, f"Date: {fmt_date(mouvement.date_besoin)}")
+    # --- Ligne Date (gauche, décalée de 2mm à droite, gras) + QTE (droite, gras, décalée de 1mm à gauche) ---
+    y_bottom_row = bottom + 20
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(left + (2 * MM), y_bottom_row, f"Date: {fmt_date(mouvement.date_besoin)}")
 
     unite = str(mouvement.unite_qte_base or "")
     c.setFont("Helvetica-Bold", 11)
-    c.drawRightString(right, bottom + 6, f"QTE: {fmt_qte(mouvement.quantite_prelevee)} {unite}")
+    c.drawRightString(right - (1 * MM), y_bottom_row, f"QTE: {fmt_qte(mouvement.quantite_prelevee)} {unite}")
 
     c.restoreState()
 
